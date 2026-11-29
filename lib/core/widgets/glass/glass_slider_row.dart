@@ -10,6 +10,9 @@ import '../nav_glyphs.dart';
 ///
 /// Works both as a controlled widget (when [value] and [onChanged] are provided)
 /// and as a self-contained interactive example when omitted.
+///
+/// On compact widths the label stacks above the slider so the thumb never
+/// clips the parent [GlassGroupedSection] card.
 class GlassSliderRow extends StatefulWidget {
   const GlassSliderRow({
     super.key,
@@ -73,75 +76,118 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
         ? const Color(0x38FFFFFF)
         : const Color(0x1F000000);
     final divisions = widget.divisions;
+    final horizontalPad = 16 * tokens.scale;
+
+    final labelStyle = textTheme.titleMedium?.copyWith(
+      color: tokens.activeIcon,
+      fontWeight: FontWeight.w500,
+      decoration: TextDecoration.none,
+    );
+
+    final label = Text(
+      widget.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: labelStyle,
+    );
+
+    final slider = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Inset so the thumb stays inside the grouped card’s rounded clip.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _thumbRadius),
+          child: GlassSlider(
+            useOwnLayer: true,
+            quality: AppLiquidGlass.effectiveQuality,
+            label: widget.label,
+            value: _effectiveValue,
+            min: widget.min,
+            max: widget.max,
+            divisions: divisions,
+            trackHeight: _trackHeight,
+            thumbRadius: _thumbRadius,
+            activeColor: tokens.selectedIcon,
+            inactiveColor: inactiveTrackColor,
+            onChanged: _handleChanged,
+          ),
+        ),
+        if (widget.showTicks && divisions != null && divisions > 0)
+          Transform.translate(
+            offset: const Offset(0, -8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: _thumbRadius * 2,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List<Widget>.generate(
+                  divisions + 1,
+                  (_) => Container(
+                    width: 3.5,
+                    height: 3.5,
+                    decoration: BoxDecoration(
+                      color: tickColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+
+    final labelHeader = Row(
+      children: [
+        if (widget.leading != null) ...[
+          widget.leading!,
+          SizedBox(width: 12 * tokens.scale),
+        ],
+        Expanded(child: label),
+      ],
+    );
 
     return Column(
-      crossAxisAlignment: .stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.showTopDivider)
           Divider(height: 1, thickness: 0.6, color: dividerColor),
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 10 * tokens.scale),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (widget.leading != null) ...[
-                widget.leading!,
-                SizedBox(width: 12 * tokens.scale),
-              ],
-              Text(
-                widget.label,
-                style: textTheme.titleMedium?.copyWith(
-                  color: tokens.activeIcon,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                ),
-              ),
-              SizedBox(width: 16 * tokens.scale),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPad,
+            vertical: 10 * tokens.scale,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Stack on phones / narrow cards so the track never fights the label.
+              final stack =
+                  tokens.isCompact || constraints.maxWidth < 420;
+
+              if (stack) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    GlassSlider(
-                      useOwnLayer: true,
-                      quality: AppLiquidGlass.effectiveQuality,
-                      label: widget.label,
-                      value: _effectiveValue,
-                      min: widget.min,
-                      max: widget.max,
-                      divisions: divisions,
-                      trackHeight: _trackHeight,
-                      thumbRadius: _thumbRadius,
-                      activeColor: tokens.selectedIcon,
-                      inactiveColor: inactiveTrackColor,
-                      onChanged: _handleChanged,
-                    ),
-                    if (widget.showTicks && divisions != null && divisions > 0)
-                      Transform.translate(
-                        offset: const Offset(0, -8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: _thumbRadius,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List<Widget>.generate(
-                              divisions + 1,
-                              (_) => Container(
-                                width: 3.5,
-                                height: 3.5,
-                                decoration: BoxDecoration(
-                                  color: tickColor,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    labelHeader,
+                    SizedBox(height: 10 * tokens.scale),
+                    slider,
                   ],
-                ),
-              ),
-            ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (widget.leading != null) ...[
+                    widget.leading!,
+                    SizedBox(width: 12 * tokens.scale),
+                  ],
+                  Flexible(child: label),
+                  SizedBox(width: 16 * tokens.scale),
+                  Expanded(child: slider),
+                ],
+              );
+            },
           ),
         ),
         if (widget.showBottomDivider)

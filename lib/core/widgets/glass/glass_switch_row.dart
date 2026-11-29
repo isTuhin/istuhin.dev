@@ -56,14 +56,18 @@ class _GlassSwitchRowState extends State<GlassSwitchRow> {
     final inactiveTrackColor = tokens.isDark
         ? const Color(0x38FFFFFF)
         : const Color(0x1F000000);
+    final horizontalPad = 16 * tokens.scale;
 
     return Column(
-      crossAxisAlignment: .stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.showTopDivider)
           Divider(height: 1, thickness: 0.6, color: dividerColor),
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 12 * tokens.scale),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPad,
+            vertical: 12 * tokens.scale,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -74,6 +78,8 @@ class _GlassSwitchRowState extends State<GlassSwitchRow> {
               Expanded(
                 child: Text(
                   widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.activeIcon,
                     fontWeight: FontWeight.w500,
@@ -81,7 +87,7 @@ class _GlassSwitchRowState extends State<GlassSwitchRow> {
                   ),
                 ),
               ),
-              SizedBox(width: 16 * tokens.scale),
+              SizedBox(width: 12 * tokens.scale),
               GlassSwitch(
                 useOwnLayer: true,
                 quality: AppLiquidGlass.effectiveQuality,
