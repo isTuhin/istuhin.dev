@@ -169,11 +169,13 @@ class _KitButtonsDemo extends StatelessWidget {
         AppGlassOverlays.showToast(context, message: 'Secondary');
       },
     );
-    const destructive = GlassActionButton(
+    final destructive = GlassActionButton(
       label: 'Destructive',
       variant: GlassActionButtonVariant.destructive,
       expand: true,
-      enabled: false,
+      onPressed: () {
+        AppGlassOverlays.showToast(context, message: 'Destructive');
+      },
     );
 
     if (tokens.isCompact) {
