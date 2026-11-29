@@ -34,8 +34,8 @@ class GlassBusyIndicator extends StatelessWidget {
         height: tokens.busyStrokeWidth * 1.6,
         color: tint,
         useOwnLayer: true,
-        quality: AppLiquidGlass.effectiveQuality,
-        settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+        quality: AppLiquidGlass.qualityOf(context),
+        settings: AppLiquidGlass.barSettings(context),
         semanticLabel: semanticLabel,
       );
     }
@@ -46,8 +46,8 @@ class GlassBusyIndicator extends StatelessWidget {
       strokeWidth: tokens.busyStrokeWidth,
       color: tint,
       useOwnLayer: true,
-      quality: AppLiquidGlass.effectiveQuality,
-      settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+      quality: AppLiquidGlass.qualityOf(context),
+      settings: AppLiquidGlass.barSettings(context),
       semanticLabel: semanticLabel,
     );
   }

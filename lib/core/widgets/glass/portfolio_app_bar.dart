@@ -83,8 +83,8 @@ class _PortfolioAppBarState extends State<PortfolioAppBar>
       header: true,
       label: 'Primary navigation',
       child: AdaptiveLiquidGlassLayer(
-        quality: AppLiquidGlass.effectiveQuality,
-        settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+        quality: AppLiquidGlass.qualityOf(context),
+        settings: AppLiquidGlass.barSettings(context),
         child: AnimatedContainer(
           duration: disableAnimations
               ? Duration.zero

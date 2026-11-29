@@ -248,8 +248,8 @@ final class GlassTokens {
     // Compact top navigation bar metrics (44pt button = iOS / GlassIconButton default)
     final appBarHeight = (48 * scale).clamp(44.0, 56.0);
     final appBarButtonSize = (44 * scale).clamp(40.0, 52.0);
-    // ~55% of button — chevron_back fills the circle without Cupertino.back padding
-    final appBarIconSize = (24 * scale).clamp(22.0, 28.0);
+    // ~64% of button — Cupertino chevron_back has optical pad; 28 fills the circle
+    final appBarIconSize = (28 * scale).clamp(26.0, 32.0);
     final appBarTitleSize = (17 * scale).clamp(15.5, 19.5);
 
     // ~49–56pt bottom bar; expanded search bar sits at ~50–54pt right above keyboard.
@@ -315,8 +315,8 @@ final class GlassTokens {
       viewportWidth: w,
       scaffoldBackground:
           isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-      activeIcon: isDark ? const Color(0xFFD1D5DB) : const Color(0xFF1C1917),
-      inactiveIcon: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF78716C),
+      activeIcon: isDark ? const Color(0xFFF5F7FA) : const Color(0xFF1C1917),
+      inactiveIcon: isDark ? const Color(0xB3F5F7FA) : const Color(0xFF78716C),
       idleIcon: isDark ? const Color(0xF0FFFFFF) : const Color(0xFF1C1917),
       selectedIcon: isDark ? const Color(0xFF69D17A) : const Color(0xFF4CAF50),
       neonAccent: isDark ? const Color(0xFF00FF99) : const Color(0xFF047857),
@@ -330,8 +330,9 @@ final class GlassTokens {
           isDark ? const Color(0x1AFFFFFF) : const Color(0x2E0F172A),
       headerShadowColor:
           isDark ? const Color(0x2E000000) : const Color(0x141C1917),
+      // Soft underlay; selection lens chrome stays clear Apple glass.
       selectionPill:
-          isDark ? const Color(0x26FFFFFF) : const Color(0x14000000),
+          isDark ? const Color(0x14FFFFFF) : const Color(0x14000000),
       rimHighlight: isDark ? const Color(0x66FFFFFF) : const Color(0xE6FFFFFF),
       fieldFill: isDark ? const Color(0x66000000) : const Color(0x99FFFFFF),
       fieldRim: isDark ? const Color(0x40FFFFFF) : const Color(0x2E000000),

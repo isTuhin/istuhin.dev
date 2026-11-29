@@ -35,8 +35,8 @@ class GlassPanel extends StatelessWidget {
 
     return GlassContainer.card(
       useOwnLayer: surfaceStyle == GlassSurfaceStyle.glass,
-      quality: AppLiquidGlass.effectiveQuality,
-      settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+      quality: AppLiquidGlass.qualityOf(context),
+      settings: AppLiquidGlass.barSettings(context),
       surfaceStyle: surfaceStyle,
       padding: resolvedPadding,
       margin: margin,

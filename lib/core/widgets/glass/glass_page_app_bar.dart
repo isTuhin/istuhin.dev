@@ -36,8 +36,8 @@ class GlassPageAppBar extends StatelessWidget {
         leading: showBackButton
             ? GlassIconButton(
                 useOwnLayer: true,
-                quality: AppLiquidGlass.effectiveQuality,
-                settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+                quality: AppLiquidGlass.qualityOf(context),
+                settings: AppLiquidGlass.barSettings(context),
                 size: tokens.appBarButtonSize,
                 iconSize: tokens.appBarIconSize,
                 shape: GlassIconButtonShape.circle,

@@ -56,8 +56,8 @@ class _LiquidGlassPillButtonState extends State<LiquidGlassPillButton> {
           duration: const Duration(milliseconds: 180),
           child: GlassButton.custom(
             useOwnLayer: true,
-            quality: AppLiquidGlass.effectiveQuality,
-            settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+            quality: AppLiquidGlass.qualityOf(context),
+            settings: AppLiquidGlass.barSettings(context),
             shape: const LiquidRoundedSuperellipse(borderRadius: 999),
             enabled: !widget.isDisabled,
             label: widget.label,

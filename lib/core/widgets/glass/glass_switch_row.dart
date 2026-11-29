@@ -90,7 +90,8 @@ class _GlassSwitchRowState extends State<GlassSwitchRow> {
               SizedBox(width: 12 * tokens.scale),
               GlassSwitch(
                 useOwnLayer: true,
-                quality: AppLiquidGlass.effectiveQuality,
+                quality: AppLiquidGlass.qualityOf(context),
+                settings: AppLiquidGlass.thumbSettings(context),
                 semanticLabel: widget.label,
                 value: _effectiveValue,
                 activeColor: tokens.selectedIcon,

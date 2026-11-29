@@ -241,10 +241,9 @@ class _GlassAlertToastOverlayState extends State<_GlassAlertToastOverlay>
                       onTap: widget.onDismiss,
                       child: AdaptiveGlass(
                         useOwnLayer: true,
-                        quality: AppLiquidGlass.effectiveQuality,
-                        settings: tokens.isDark
-                            ? AppLiquidGlass.darkChrome
-                            : LiquidGlassSettings.ios27Light,
+                        quality: AppLiquidGlass.qualityOf(context),
+                        settings: AppLiquidGlass.barSettings(context) ??
+                            LiquidGlassSettings.ios27Light,
                         shape: const LiquidRoundedSuperellipse(
                           borderRadius: 999,
                         ),

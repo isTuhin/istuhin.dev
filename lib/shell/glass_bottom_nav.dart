@@ -212,14 +212,14 @@ class _GlassBottomNavState extends State<GlassBottomNav> {
               unselectedIconColor: tokens.idleIcon,
               indicatorColor: tokens.selectionPill,
               indicatorSettings:
-                  AppLiquidGlass.indicatorSettings(isDark: tokens.isDark),
+                  AppLiquidGlass.indicatorSettings(context),
               iconSize: iconSz,
               barHeight: barHeight,
               spacing: tokens.capsuleSearchGap,
               horizontalPadding: 14 * tokens.scale,
-              verticalPadding: 4 * tokens.scale,
-              quality: AppLiquidGlass.effectiveQuality,
-              settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+              verticalPadding: 5 * tokens.scale,
+              quality: AppLiquidGlass.qualityOf(context),
+              settings: AppLiquidGlass.barSettings(context),
               tabs: const [
                 GlassTab(
                   icon: Icon(CupertinoIcons.house),

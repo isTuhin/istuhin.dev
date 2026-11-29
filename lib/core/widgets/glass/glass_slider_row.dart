@@ -104,7 +104,8 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
           padding: const EdgeInsets.symmetric(horizontal: _thumbRadius),
           child: GlassSlider(
             useOwnLayer: true,
-            quality: AppLiquidGlass.effectiveQuality,
+            quality: AppLiquidGlass.qualityOf(context),
+            settings: AppLiquidGlass.thumbSettings(context),
             label: widget.label,
             value: _effectiveValue,
             min: widget.min,

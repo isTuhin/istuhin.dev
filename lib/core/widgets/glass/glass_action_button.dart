@@ -63,8 +63,8 @@ class GlassActionButton extends StatelessWidget {
     Widget buildButton({double? width}) {
       return GlassButton.custom(
         useOwnLayer: true,
-        quality: AppLiquidGlass.effectiveQuality,
-        settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+        quality: AppLiquidGlass.qualityOf(context),
+        settings: AppLiquidGlass.barSettings(context),
         enabled: isEnabled,
         onTap: onPressed ?? () {},
         style: style,

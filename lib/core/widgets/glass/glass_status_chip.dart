@@ -57,8 +57,8 @@ class GlassStatusChip extends StatelessWidget {
       opacity: enabled ? 1 : tokens.disabledOpacity,
       child: GlassChip(
         useOwnLayer: true,
-        quality: AppLiquidGlass.effectiveQuality,
-        settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
+        quality: AppLiquidGlass.qualityOf(context),
+        settings: AppLiquidGlass.barSettings(context),
         label: label,
         selected: selected,
         // Transparent — green belongs on the label only (nav / Appearance style).

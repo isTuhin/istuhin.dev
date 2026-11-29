@@ -44,8 +44,6 @@ class GlassKeyboardSearchBar extends StatelessWidget {
     final barHeight = tokens.searchBarHeight;
     final pillRadius = barHeight / 2;
     final hasText = controller.text.isNotEmpty;
-    final glassSettings = tokens.isDark ? AppLiquidGlass.darkChrome : null;
-
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: 14 * tokens.scale,
@@ -54,8 +52,8 @@ class GlassKeyboardSearchBar extends StatelessWidget {
       child: SizedBox(
         height: barHeight,
         child: AdaptiveLiquidGlassLayer(
-          quality: AppLiquidGlass.effectiveQuality,
-          settings: glassSettings,
+          quality: AppLiquidGlass.qualityOf(context),
+          settings: AppLiquidGlass.barSettings(context),
           child: Row(
             children: [
               Expanded(
