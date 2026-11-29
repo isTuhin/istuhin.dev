@@ -39,6 +39,8 @@ final class GlassTokens {
     required this.rimHighlight,
     required this.fieldFill,
     required this.fieldRim,
+    required this.destructive,
+    required this.disabledOpacity,
     required this.appBarHeight,
     required this.appBarButtonSize,
     required this.appBarIconSize,
@@ -61,6 +63,21 @@ final class GlassTokens {
     required this.pageHorizontalPadding,
     required this.bentoGridSpacing,
     required this.rimWidth,
+    required this.buttonHeight,
+    required this.buttonMinWidth,
+    required this.buttonHorizontalPadding,
+    required this.buttonLabelSize,
+    required this.buttonCornerRadius,
+    required this.panelPadding,
+    required this.panelCornerRadius,
+    required this.chipHeight,
+    required this.chipHorizontalPadding,
+    required this.chipLabelSize,
+    required this.chipIconSize,
+    required this.busyIndicatorSize,
+    required this.busyStrokeWidth,
+    required this.statusIconSize,
+    required this.statusVerticalSpacing,
   });
 
   final Brightness brightness;
@@ -109,6 +126,12 @@ final class GlassTokens {
 
   final Color fieldFill;
   final Color fieldRim;
+
+  /// Destructive / error accent (system red).
+  final Color destructive;
+
+  /// Opacity for disabled interactive chrome.
+  final double disabledOpacity;
 
   /// Compact top navigation bar height across device sizes.
   final double appBarHeight;
@@ -166,6 +189,31 @@ final class GlassTokens {
 
   final double rimWidth;
 
+  /// [GlassActionButton] metrics.
+  final double buttonHeight;
+  final double buttonMinWidth;
+  final double buttonHorizontalPadding;
+  final double buttonLabelSize;
+  final double buttonCornerRadius;
+
+  /// [GlassPanel] metrics.
+  final double panelPadding;
+  final double panelCornerRadius;
+
+  /// [GlassStatusChip] metrics.
+  final double chipHeight;
+  final double chipHorizontalPadding;
+  final double chipLabelSize;
+  final double chipIconSize;
+
+  /// [GlassBusyIndicator] metrics.
+  final double busyIndicatorSize;
+  final double busyStrokeWidth;
+
+  /// [GlassStatusView] metrics.
+  final double statusIconSize;
+  final double statusVerticalSpacing;
+
   /// Primary UI & monospace font family matching `dev.istuhin` (`--font-michroma`).
   static const String fontMain = 'Michroma';
 
@@ -197,10 +245,11 @@ final class GlassTokens {
     final scale = (widthScale * (0.92 + (textScale * 0.08))).clamp(0.82, 1.22);
 
     final isDark = brightness == Brightness.dark;
-    // Compact top navigation bar metrics
-    final appBarHeight = (44 * scale).clamp(40.0, 50.0);
-    final appBarButtonSize = (36 * scale).clamp(32.0, 40.0);
-    final appBarIconSize = (18 * scale).clamp(16.0, 21.0);
+    // Compact top navigation bar metrics (44pt button = iOS / GlassIconButton default)
+    final appBarHeight = (48 * scale).clamp(44.0, 56.0);
+    final appBarButtonSize = (44 * scale).clamp(40.0, 52.0);
+    // ~55% of button — chevron_back fills the circle without Cupertino.back padding
+    final appBarIconSize = (24 * scale).clamp(22.0, 28.0);
     final appBarTitleSize = (17 * scale).clamp(15.5, 19.5);
 
     // ~49–56pt bottom bar; expanded search bar sits at ~50–54pt right above keyboard.
@@ -286,6 +335,8 @@ final class GlassTokens {
       rimHighlight: isDark ? const Color(0x66FFFFFF) : const Color(0xE6FFFFFF),
       fieldFill: isDark ? const Color(0x66000000) : const Color(0x99FFFFFF),
       fieldRim: isDark ? const Color(0x40FFFFFF) : const Color(0x2E000000),
+      destructive: isDark ? const Color(0xFFFF453A) : const Color(0xFFFF3B30),
+      disabledOpacity: 0.42,
       appBarHeight: appBarHeight,
       appBarButtonSize: appBarButtonSize,
       appBarIconSize: appBarIconSize,
@@ -308,6 +359,21 @@ final class GlassTokens {
       pageHorizontalPadding: pageHorizontalPadding,
       bentoGridSpacing: bentoGridSpacing,
       rimWidth: 1,
+      buttonHeight: (50 * scale).clamp(46.0, 56.0),
+      buttonMinWidth: (120 * scale).clamp(96.0, 160.0),
+      buttonHorizontalPadding: 20 * scale,
+      buttonLabelSize: (17 * scale).clamp(15.5, 19.5),
+      buttonCornerRadius: 14 * scale,
+      panelPadding: 16 * scale,
+      panelCornerRadius: 12 * scale,
+      chipHeight: (32 * scale).clamp(28.0, 38.0),
+      chipHorizontalPadding: 12 * scale,
+      chipLabelSize: (13 * scale).clamp(12.0, 15.0),
+      chipIconSize: (14 * scale).clamp(12.0, 16.0),
+      busyIndicatorSize: (28 * scale).clamp(24.0, 36.0),
+      busyStrokeWidth: (2.5 * scale).clamp(2.0, 3.5),
+      statusIconSize: (48 * scale).clamp(40.0, 64.0),
+      statusVerticalSpacing: 12 * scale,
     );
   }
 }

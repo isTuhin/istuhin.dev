@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/glass_tokens.dart';
+import '../../theme/liquid_glass_chrome.dart';
 import 'glass_responsive_body.dart';
 
 /// Compact, responsive iOS 26 top navigation bar aligned with
@@ -35,10 +36,14 @@ class GlassPageAppBar extends StatelessWidget {
         leading: showBackButton
             ? GlassIconButton(
                 useOwnLayer: true,
+                quality: AppLiquidGlass.effectiveQuality,
+                settings: tokens.isDark ? AppLiquidGlass.darkChrome : null,
                 size: tokens.appBarButtonSize,
+                iconSize: tokens.appBarIconSize,
+                shape: GlassIconButtonShape.circle,
                 semanticLabel: 'Back',
                 icon: Icon(
-                  CupertinoIcons.back,
+                  CupertinoIcons.chevron_back,
                   color: tokens.activeIcon,
                   size: tokens.appBarIconSize,
                 ),
