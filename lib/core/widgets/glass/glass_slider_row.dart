@@ -76,20 +76,25 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
         ? const Color(0x38FFFFFF)
         : const Color(0x1F000000);
     final divisions = widget.divisions;
-    final horizontalPad = 16 * tokens.scale;
-
-    final labelStyle = textTheme.titleMedium?.copyWith(
-      color: tokens.activeIcon,
-      fontWeight: FontWeight.w500,
-      decoration: TextDecoration.none,
-    );
+    final gap = 12 * tokens.scale;
 
     final label = Text(
       widget.label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: labelStyle,
+      style: textTheme.titleMedium?.copyWith(
+        color: tokens.activeIcon,
+        fontWeight: FontWeight.w500,
+        decoration: TextDecoration.none,
+      ),
     );
+
+    final leading = <Widget>[
+      if (widget.leading != null) ...[
+        widget.leading!,
+        SizedBox(width: gap),
+      ],
+    ];
 
     final slider = Column(
       mainAxisSize: MainAxisSize.min,
@@ -138,16 +143,6 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
       ],
     );
 
-    final labelHeader = Row(
-      children: [
-        if (widget.leading != null) ...[
-          widget.leading!,
-          SizedBox(width: 12 * tokens.scale),
-        ],
-        Expanded(child: label),
-      ],
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -155,7 +150,7 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
           Divider(height: 1, thickness: 0.6, color: dividerColor),
         Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: horizontalPad,
+            horizontal: 16 * tokens.scale,
             vertical: 10 * tokens.scale,
           ),
           child: LayoutBuilder(
@@ -168,7 +163,7 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    labelHeader,
+                    Row(children: [...leading, Expanded(child: label)]),
                     SizedBox(height: 10 * tokens.scale),
                     slider,
                   ],
@@ -178,10 +173,7 @@ class _GlassSliderRowState extends State<GlassSliderRow> {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (widget.leading != null) ...[
-                    widget.leading!,
-                    SizedBox(width: 12 * tokens.scale),
-                  ],
+                  ...leading,
                   Flexible(child: label),
                   SizedBox(width: 16 * tokens.scale),
                   Expanded(child: slider),

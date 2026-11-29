@@ -77,8 +77,9 @@ class GitHubStatsService {
 
     if (!enableNetwork) return current;
 
+    // 2. Primary live fetch from overview API (Next.js). When Hosting only
+    // serves the Flutter SPA, this path returns HTML — ignore and fall through.
     try {
-      // 2. Primary live fetch from `https://istuhin.dev/api/github/overview/`
       final normalizedUrl = overviewEndpoint.endsWith('/')
           ? overviewEndpoint
           : '$overviewEndpoint/';
@@ -90,27 +91,28 @@ class GitHubStatsService {
             'Accept': 'application/json',
           },
         );
-        if (body != null && body.isNotEmpty) {
-          final decoded = jsonDecode(body);
-          if (decoded is Map<String, dynamic> && decoded['data'] != null) {
-            final liveStats = GitHubStats.fromOverviewPayload(
-              decoded,
-              fallback: current,
+        final overviewJson = _tryDecodeJsonMap(body);
+        if (overviewJson != null && overviewJson['data'] != null) {
+          final liveStats = GitHubStats.fromOverviewPayload(
+            overviewJson,
+            fallback: current,
+          );
+          if (prefs != null) {
+            await prefs.setString(
+              _cacheKey,
+              jsonEncode(liveStats.toOverviewJson()),
             );
-            if (prefs != null) {
-              await prefs.setString(
-                _cacheKey,
-                jsonEncode(liveStats.toOverviewJson()),
-              );
-            }
-            return liveStats;
           }
+          return liveStats;
         }
       }
+    } catch (_) {
+      // Continue to public GitHub + contributions fallbacks.
+    }
 
-      // 3. Chrome Web CORS-safe live fallback:
-      // Queries `github-contributions-api.jogruber.de/v4/<username>?y=last` (Access-Control-Allow-Origin: *)
-      // alongside `api.github.com/users/<username>` + `/repos` in parallel.
+    try {
+      // 3. Live fallback (works on iOS / Chrome without the Next.js API):
+      // `github-contributions-api.jogruber.de` + `api.github.com`.
       final results = await Future.wait<String?>([
         HttpTextClient.getText(
           Uri.parse(
@@ -149,48 +151,27 @@ class GitHubStatsService {
       var heatmapWeeks = current.heatmapWeeks;
       var hasLiveData = false;
 
-      if (contribBody != null && contribBody.isNotEmpty) {
-        final contribJson = jsonDecode(contribBody);
-        if (contribJson is Map<String, dynamic>) {
-          final totalMap = contribJson['total'];
-          if (totalMap is Map<String, dynamic>) {
-            annualContributions =
-                (totalMap['lastYear'] as num?)?.toInt() ?? annualContributions;
-          }
-          final rawDays = contribJson['contributions'];
-          if (rawDays is List && rawDays.isNotEmpty) {
-            final allDays = rawDays
-                .whereType<Map<String, dynamic>>()
-                .map(ContributionDay.fromJson)
-                .toList();
-            if (allDays.isNotEmpty) {
-              final groupedWeeks = <List<ContributionDay>>[];
-              var currentWeek = <ContributionDay>[];
-              for (final day in allDays) {
-                final parsed = DateTime.tryParse('${day.date}T00:00:00Z');
-                // GitHub weeks start on Sunday (weekday == 7 in Dart)
-                if (parsed != null &&
-                    parsed.weekday == DateTime.sunday &&
-                    currentWeek.isNotEmpty) {
-                  groupedWeeks.add(currentWeek);
-                  currentWeek = <ContributionDay>[];
-                }
-                currentWeek.add(day);
-                if (currentWeek.length == 7) {
-                  groupedWeeks.add(currentWeek);
-                  currentWeek = <ContributionDay>[];
-                }
-              }
-              if (currentWeek.isNotEmpty) {
-                groupedWeeks.add(currentWeek);
-              }
-              if (groupedWeeks.isNotEmpty) {
-                contributionWeeks = groupedWeeks;
-                heatmapWeeks = groupedWeeks
-                    .map((w) => w.map((d) => d.level).toList())
-                    .toList();
-                hasLiveData = true;
-              }
+      final contribJson = _tryDecodeJsonMap(contribBody);
+      if (contribJson != null) {
+        final totalMap = contribJson['total'];
+        if (totalMap is Map<String, dynamic>) {
+          annualContributions =
+              (totalMap['lastYear'] as num?)?.toInt() ?? annualContributions;
+        }
+        final rawDays = contribJson['contributions'];
+        if (rawDays is List && rawDays.isNotEmpty) {
+          final allDays = rawDays
+              .whereType<Map<String, dynamic>>()
+              .map(ContributionDay.fromJson)
+              .toList();
+          if (allDays.isNotEmpty) {
+            final groupedWeeks = _groupContributionDaysIntoWeeks(allDays);
+            if (groupedWeeks.isNotEmpty) {
+              contributionWeeks = groupedWeeks;
+              heatmapWeeks = groupedWeeks
+                  .map((w) => w.map((d) => d.level).toList())
+                  .toList();
+              hasLiveData = true;
             }
           }
         }
@@ -205,53 +186,49 @@ class GitHubStatsService {
       var totalForks = current.totalForks;
       var languages = current.languages;
 
-      if (userBody != null && userBody.isNotEmpty) {
-        final userJson = jsonDecode(userBody);
-        if (userJson is Map<String, dynamic>) {
-          publicRepos =
-              (userJson['public_repos'] as num?)?.toInt() ?? publicRepos;
-          followers = (userJson['followers'] as num?)?.toInt() ?? followers;
-          following = (userJson['following'] as num?)?.toInt() ?? following;
-          hasLiveData = true;
-        }
+      final userJson = _tryDecodeJsonMap(userBody);
+      if (userJson != null) {
+        publicRepos =
+            (userJson['public_repos'] as num?)?.toInt() ?? publicRepos;
+        followers = (userJson['followers'] as num?)?.toInt() ?? followers;
+        following = (userJson['following'] as num?)?.toInt() ?? following;
+        hasLiveData = true;
       }
 
-      if (reposBody != null && reposBody.isNotEmpty) {
-        final reposList = jsonDecode(reposBody);
-        if (reposList is List) {
-          final mapped = reposList
-              .whereType<Map<String, dynamic>>()
-              .map(GitHubRepo.fromJson)
-              .where((r) => !r.fork && !r.archived)
-              .toList();
-          if (mapped.isNotEmpty) {
-            recentRepos = mapped.take(24).toList();
-            final sortedByStars = [...mapped]
-              ..sort(
-                (a, b) => b.stargazersCount.compareTo(a.stargazersCount),
-              );
-            featuredRepos = sortedByStars.take(1).toList();
-            totalStars = mapped.fold<int>(
-              0,
-              (sum, r) => sum + r.stargazersCount,
+      final reposDecoded = _tryDecodeJson(reposBody);
+      if (reposDecoded is List) {
+        final mapped = reposDecoded
+            .whereType<Map<String, dynamic>>()
+            .map(GitHubRepo.fromJson)
+            .where((r) => !r.fork && !r.archived)
+            .toList();
+        if (mapped.isNotEmpty) {
+          recentRepos = mapped.take(24).toList();
+          final sortedByStars = [...mapped]
+            ..sort(
+              (a, b) => b.stargazersCount.compareTo(a.stargazersCount),
             );
-            totalForks = mapped.fold<int>(
-              0,
-              (sum, r) => sum + r.forksCount,
-            );
-            final langCounts = <String, int>{};
-            for (final r in mapped) {
-              final lang = r.language;
-              if (lang != null && lang.isNotEmpty) {
-                langCounts[lang] = (langCounts[lang] ?? 0) + 1;
-              }
+          featuredRepos = sortedByStars.take(1).toList();
+          totalStars = mapped.fold<int>(
+            0,
+            (sum, r) => sum + r.stargazersCount,
+          );
+          totalForks = mapped.fold<int>(
+            0,
+            (sum, r) => sum + r.forksCount,
+          );
+          final langCounts = <String, int>{};
+          for (final r in mapped) {
+            final lang = r.language;
+            if (lang != null && lang.isNotEmpty) {
+              langCounts[lang] = (langCounts[lang] ?? 0) + 1;
             }
-            languages = langCounts.entries
-                .map((e) => GitHubLanguageCount(name: e.key, count: e.value))
-                .toList()
-              ..sort((a, b) => b.count.compareTo(a.count));
-            hasLiveData = true;
           }
+          languages = langCounts.entries
+              .map((e) => GitHubLanguageCount(name: e.key, count: e.value))
+              .toList()
+            ..sort((a, b) => b.count.compareTo(a.count));
+          hasLiveData = true;
         }
       }
 
@@ -549,5 +526,52 @@ class GitHubStatsService {
     }
 
     return ContactSubmitStatus.server;
+  }
+
+  /// Returns a JSON map when [body] is valid object JSON; otherwise null.
+  /// Skips SPA HTML responses (e.g. Firebase Hosting rewrite to `index.html`).
+  static Map<String, dynamic>? _tryDecodeJsonMap(String? body) {
+    final decoded = _tryDecodeJson(body);
+    return decoded is Map<String, dynamic> ? decoded : null;
+  }
+
+  static Object? _tryDecodeJson(String? body) {
+    if (body == null) return null;
+    final trimmed = body.trimLeft();
+    if (trimmed.isEmpty) return null;
+    // SPA / HTML error pages must not abort live GitHub fallbacks.
+    if (trimmed.startsWith('<') || trimmed.startsWith('<!')) return null;
+    try {
+      return jsonDecode(body);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Groups chronological contribution days into Sunday-start weeks.
+  static List<List<ContributionDay>> _groupContributionDaysIntoWeeks(
+    List<ContributionDay> allDays,
+  ) {
+    final groupedWeeks = <List<ContributionDay>>[];
+    var currentWeek = <ContributionDay>[];
+    for (final day in allDays) {
+      final parsed = DateTime.tryParse('${day.date}T00:00:00Z');
+      // GitHub weeks start on Sunday (weekday == 7 in Dart).
+      if (parsed != null &&
+          parsed.weekday == DateTime.sunday &&
+          currentWeek.isNotEmpty) {
+        groupedWeeks.add(currentWeek);
+        currentWeek = <ContributionDay>[];
+      }
+      currentWeek.add(day);
+      if (currentWeek.length == 7) {
+        groupedWeeks.add(currentWeek);
+        currentWeek = <ContributionDay>[];
+      }
+    }
+    if (currentWeek.isNotEmpty) {
+      groupedWeeks.add(currentWeek);
+    }
+    return groupedWeeks;
   }
 }

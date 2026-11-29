@@ -133,11 +133,11 @@ class _PortfolioAppBarState extends State<PortfolioAppBar>
                         label: widget.config.brandLogoLabel,
                         onTap: _handleBrandTap,
                       ),
-                      if (widget.trailingNav != null)
+                      if (widget.trailingNav case final trailingNav?)
                         Flexible(
                           child: Align(
                             alignment: Alignment.centerRight,
-                            child: widget.trailingNav!,
+                            child: trailingNav,
                           ),
                         ),
                     ],
